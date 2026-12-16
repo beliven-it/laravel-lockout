@@ -2,4 +2,4 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['signed'])->get('/lockout/unlock', \Beliven\Lockout\Http\Controllers\UnlockController::class)->name('lockout.unlock');
+Route::middleware(['web', 'signed'])->get('/lockout/unlock', \Beliven\Lockout\Http\Controllers\UnlockController::class)->name('lockout.unlock');

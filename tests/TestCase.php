@@ -27,6 +27,7 @@ class TestCase extends Orchestra
     public function getEnvironmentSetUp($app)
     {
         config()->set('database.default', 'testing');
+        config()->set('app.key', 'base64:' . base64_encode(str_repeat('a', 32)));
 
         // Load migration stubs from the package so tests have the required tables.
         // We only include files that end with .php or .stub and call up() on the anonymous class
