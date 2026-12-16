@@ -228,7 +228,7 @@ class Lockout
     {
         $logModel = new LockoutLog;
 
-        $logModel->identifier = $id;
+        $logModel->identifier = $this->normalizeIdentifier($id);
         $logModel->ip_address = $data->ip ?? null;
         $logModel->user_agent = $data->user_agent ?? null;
         $logModel->attempted_at = now();
@@ -250,8 +250,14 @@ class Lockout
         $logModel->save();
     }
 
+    public function normalizeIdentifier(string $id): string
+    {
+        return Str::transliterate(Str::lower(trim($id)));
+    }
+
+    // Case-insensitive collations match every case variant to the same user, so they must share a counter.
     protected function throttleKey(string $id): string
     {
-        return 'login-attempts:' . $id;
+        return 'login-attempts:' . $this->normalizeIdentifier($id);
     }
 }
