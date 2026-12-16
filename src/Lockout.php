@@ -4,8 +4,10 @@ namespace Beliven\Lockout;
 
 use Beliven\Lockout\Contracts\LockableModel;
 use Beliven\Lockout\Events\EntityLocked;
+use Beliven\Lockout\Events\EntityUnlocked;
 use Beliven\Lockout\Models\LockoutLog;
 use Beliven\Lockout\Models\ModelLockout;
+use Beliven\Lockout\Notifications\AccountLocked;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
@@ -89,7 +91,7 @@ class Lockout
             return;
         }
 
-        $notificationClass = config('lockout.notification_class', \Beliven\Lockout\Notifications\AccountLocked::class);
+        $notificationClass = config('lockout.notification_class', AccountLocked::class);
 
         // Resolve the login model using the single-model strategy configured in auth.providers.users.model
         $model = $this->getLoginModel($id);
@@ -233,7 +235,7 @@ class Lockout
                 ? $options['requestData']
                 : (object) $options;
 
-            event(new \Beliven\Lockout\Events\EntityUnlocked($model, $lock, (string) ($identifierValue ?? ''), $requestData));
+            event(new EntityUnlocked($model, $lock, (string) ($identifierValue ?? ''), $requestData));
         } catch (\Throwable $_) {
             // ignore event dispatch failures
         }

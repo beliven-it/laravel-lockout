@@ -3,11 +3,12 @@
 use Beliven\Lockout\Listeners\OnUserLogin;
 use Beliven\Lockout\Tests\Support\LockableModelStub;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Contracts\Auth\Authenticatable;
 
 describe('OnUserLogin listener', function () {
     afterEach(function () {
         if (function_exists('\Mockery::close')) {
-            \Mockery::close();
+            Mockery::close();
         }
     });
 
@@ -16,7 +17,7 @@ describe('OnUserLogin listener', function () {
         config()->set('lockout.logout_on_login', false);
 
         // Create a model that is locked but records whether logoutOnLockout was invoked.
-        $user = new class extends LockableModelStub implements \Illuminate\Contracts\Auth\Authenticatable
+        $user = new class extends LockableModelStub implements Authenticatable
         {
             public $logoutCalled = false;
 
@@ -90,7 +91,7 @@ describe('OnUserLogin listener', function () {
         // Enable the automatic logout feature.
         config()->set('lockout.logout_on_login', true);
 
-        $user = new class extends LockableModelStub implements \Illuminate\Contracts\Auth\Authenticatable
+        $user = new class extends LockableModelStub implements Authenticatable
         {
             public $receivedGuard = null;
 
@@ -162,7 +163,7 @@ describe('OnUserLogin listener', function () {
     it('does not call logoutOnLockout when user is not locked', function () {
         config()->set('lockout.logout_on_login', true);
 
-        $user = new class extends LockableModelStub implements \Illuminate\Contracts\Auth\Authenticatable
+        $user = new class extends LockableModelStub implements Authenticatable
         {
             public $logoutCalled = false;
 
@@ -244,12 +245,12 @@ describe('OnUserLogin listener', function () {
                 if (session()->isStarted()) {
                     session()->invalidate();
                 }
-            } catch (\Throwable $_) {
+            } catch (Throwable $_) {
                 // Ignore session manipulation errors in CI environments.
             }
         }
 
-        $user = new class extends LockableModelStub implements \Illuminate\Contracts\Auth\Authenticatable
+        $user = new class extends LockableModelStub implements Authenticatable
         {
             public $receivedGuard = null;
 

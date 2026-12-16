@@ -56,7 +56,7 @@ describe('HasLockout trait', function () {
 
             // create an active lock record
             DB::table('model_lockouts')->insert([
-                'model_type' => \Beliven\Lockout\Tests\Fixtures\User::class,
+                'model_type' => User::class,
                 'model_id'   => $user->id,
                 'locked_at'  => now(),
                 'created_at' => now(),
@@ -90,7 +90,7 @@ describe('HasLockout trait', function () {
 
             // Recreate the service instance after changing configuration so the constructor
             // reads the updated 'lockout.max_attempts' value.
-            $service = new \Beliven\Lockout\Lockout;
+            $service = new Lockout;
 
             // increment attempts up to threshold
             $service->incrementAttempts($identifier);
@@ -116,7 +116,7 @@ describe('HasLockout trait', function () {
 
             // Initially no active lock
             $existsBefore = DB::table('model_lockouts')
-                ->where('model_type', \Beliven\Lockout\Tests\Fixtures\User::class)
+                ->where('model_type', User::class)
                 ->where('model_id', $user->id)
                 ->whereNull('unlocked_at')
                 ->exists();
@@ -129,7 +129,7 @@ describe('HasLockout trait', function () {
             $user->refresh();
 
             $existsAfter = DB::table('model_lockouts')
-                ->where('model_type', \Beliven\Lockout\Tests\Fixtures\User::class)
+                ->where('model_type', User::class)
                 ->where('model_id', $user->id)
                 ->whereNull('unlocked_at')
                 ->exists();
@@ -144,7 +144,7 @@ describe('HasLockout trait', function () {
 
             // create an active lock record
             DB::table('model_lockouts')->insert([
-                'model_type' => \Beliven\Lockout\Tests\Fixtures\User::class,
+                'model_type' => User::class,
                 'model_id'   => $user->id,
                 'locked_at'  => now(),
                 'created_at' => now(),
@@ -153,7 +153,7 @@ describe('HasLockout trait', function () {
 
             // Sanity: active lock exists
             $activeBefore = DB::table('model_lockouts')
-                ->where('model_type', \Beliven\Lockout\Tests\Fixtures\User::class)
+                ->where('model_type', User::class)
                 ->where('model_id', $user->id)
                 ->whereNull('unlocked_at')
                 ->first();
@@ -164,7 +164,7 @@ describe('HasLockout trait', function () {
             $user->refresh();
 
             $activeAfter = DB::table('model_lockouts')
-                ->where('model_type', \Beliven\Lockout\Tests\Fixtures\User::class)
+                ->where('model_type', User::class)
                 ->where('model_id', $user->id)
                 ->whereNull('unlocked_at')
                 ->first();

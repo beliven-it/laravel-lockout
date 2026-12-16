@@ -2,11 +2,12 @@
 
 use Beliven\Lockout\Http\Middleware\EnsureUserIsNotLocked;
 use Beliven\Lockout\Lockout as LockoutService;
+use Beliven\Lockout\Tests\Support\LockableModelStub;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 afterEach(function () {
-    \Mockery::close();
+    Mockery::close();
 });
 
 it('passes the request through when the identifier is not present', function () {
@@ -29,14 +30,14 @@ it('treats model->activeLock throwing as not locked and allows the request', fun
     $identifier = 'throwing-active@example.test';
 
     // Create a dummy model whose activeLock() throws an exception
-    $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $model = new class extends LockableModelStub
     {
         // Keep Eloquent silent in tests (no timestamps required)
         public $timestamps = false;
 
         public function activeLock()
         {
-            throw new \RuntimeException('simulated failure');
+            throw new RuntimeException('simulated failure');
         }
     };
 
@@ -68,7 +69,7 @@ it('treats relation query exceptions as not locked and allows the request', func
     $identifier = 'relation-throws@example.test';
 
     // Model without activeLock(), but with a lockouts() relation that throws during exists/query.
-    $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $model = new class extends LockableModelStub
     {
         // Prevent Eloquent from requiring timestamps or DB for this dummy
         public $timestamps = false;
@@ -94,7 +95,7 @@ it('treats relation query exceptions as not locked and allows the request', func
 
                 public function exists()
                 {
-                    throw new \RuntimeException('DB simulated failure');
+                    throw new RuntimeException('DB simulated failure');
                 }
 
                 // allow the chained where(...) -> where(function...) pattern by returning self for orWhere etc.
@@ -132,7 +133,7 @@ it('blocks the request when model.activeLock returns a lock (lockedResponse)', f
     $identifier = 'blocked-by-model@example.test';
 
     // Model whose activeLock() returns a non-null value (simulates an active lock)
-    $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $model = new class extends LockableModelStub
     {
         // Keep Eloquent silent in tests (no timestamps required)
         public $timestamps = false;

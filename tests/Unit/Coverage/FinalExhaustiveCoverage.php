@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 
 afterEach(function () {
     if (function_exists('\Mockery::close')) {
-        \Mockery::close();
+        Mockery::close();
     }
 });
 
@@ -76,7 +76,7 @@ it('exhaustive: MarkModelAsLocked reflection covers required-methods, inspection
 
         public function hasActiveLock()
         {
-            throw new \RuntimeException('boom');
+            throw new RuntimeException('boom');
         }
     };
     expect($methodIsLocked->invoke($listener, $throwing))->toBeFalse();
@@ -105,14 +105,14 @@ it('exhaustive: MarkModelAsLocked reflection covers required-methods, inspection
 
         public function lock($opts = null)
         {
-            throw new \RuntimeException('lockboom');
+            throw new RuntimeException('lockboom');
         }
     };
     // Should not throw when invoked
     try {
         $methodSafe->invoke($listener, $badModel);
         $reached = true;
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         $reached = false;
     }
     expect($reached)->toBeTrue();
@@ -136,7 +136,7 @@ it('exhaustive: Lockout::unlockModel swallows clearAttempts and event dispatch e
             $table->json('meta')->nullable();
             $table->timestamps();
         });
-    } catch (\Throwable $_) {
+    } catch (Throwable $_) {
         // ignore if exists
     }
 
@@ -186,14 +186,14 @@ it('exhaustive: Lockout::unlockModel swallows clearAttempts and event dispatch e
 
             public function clearAttempts(string $id): void
             {
-                throw new \RuntimeException('clear boom');
+                throw new RuntimeException('clear boom');
             }
         };
     });
 
     // Also bind an event dispatcher that throws when dispatch() is called to exercise dispatch catch
     $mockDispatcher = Mockery::mock();
-    $mockDispatcher->shouldReceive('dispatch')->andThrow(new \RuntimeException('dispatch boom'));
+    $mockDispatcher->shouldReceive('dispatch')->andThrow(new RuntimeException('dispatch boom'));
     app()->instance('events', $mockDispatcher);
 
     /** @var LockoutService $service */
@@ -225,7 +225,7 @@ it('exhaustive: Lockout::createLog swallows resolver exceptions and throttleKey/
 
             public function getLoginModel(string $id)
             {
-                throw new \RuntimeException('resolver fail');
+                throw new RuntimeException('resolver fail');
             }
         };
     });
@@ -242,7 +242,7 @@ it('exhaustive: Lockout::createLog swallows resolver exceptions and throttleKey/
     try {
         $method->invoke($service, 'someone@example.test', (object) ['ip' => '1.2.3.4']);
         $ok = true;
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         $ok = false;
     }
     expect($ok)->toBeTrue();

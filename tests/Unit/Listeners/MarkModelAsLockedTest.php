@@ -3,18 +3,19 @@
 use Beliven\Lockout\Events\EntityLocked;
 use Beliven\Lockout\Listeners\MarkModelAsLocked;
 use Beliven\Lockout\Lockout as LockoutService;
+use Beliven\Lockout\Tests\Support\LockableModelStub;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 
 describe('MarkModelAsLocked listener', function () {
     afterEach(function () {
-        \Mockery::close();
+        Mockery::close();
     });
 
     it('calls lock() on the model when method exists', function () {
         $identifier = 'user-with-lock@example.test';
 
         // Create an Eloquent-like model that exposes a lock() method
-        $model = new class extends Beliven\Lockout\Tests\Support\LockableModelStub
+        $model = new class extends LockableModelStub
         {
             public $locked = false;
 
@@ -84,7 +85,7 @@ describe('MarkModelAsLocked listener', function () {
 
             public function save(array $options = []): bool
             {
-                throw new \RuntimeException('save failed');
+                throw new RuntimeException('save failed');
             }
         };
 
@@ -100,7 +101,7 @@ describe('MarkModelAsLocked listener', function () {
         try {
             $listener->handle($event);
             $reached = true;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $reached = false;
         }
 
@@ -114,7 +115,7 @@ describe('MarkModelAsLocked listener', function () {
         config()->set('lockout.auto_unlock_hours', 3);
 
         // Model that captures created attributes similarly to the previous test
-        $model = new class extends Beliven\Lockout\Tests\Support\LockableModelStub
+        $model = new class extends LockableModelStub
         {
             public $locked = false;
 

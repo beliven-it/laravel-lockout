@@ -4,6 +4,7 @@ namespace Beliven\Lockout\Tests;
 
 use Beliven\Lockout\LockoutServiceProvider;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\File;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 class TestCase extends Orchestra
@@ -33,7 +34,7 @@ class TestCase extends Orchestra
         // We only include files that end with .php or .stub and call up() on the anonymous class
         // returned by the include to execute the migration. Any errors are swallowed to avoid
         // breaking the test bootstrap.
-        foreach (\Illuminate\Support\Facades\File::allFiles(__DIR__ . '/../database/migrations') as $migration) {
+        foreach (File::allFiles(__DIR__ . '/../database/migrations') as $migration) {
             $path = $migration->getRealPath();
             if (!preg_match('/\.php($|\.stub$)/', $path)) {
                 continue;

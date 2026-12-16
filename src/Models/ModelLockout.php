@@ -17,13 +17,13 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $model_type
  * @property int $model_id
- * @property \Illuminate\Support\Carbon $locked_at
- * @property \Illuminate\Support\Carbon|null $unlocked_at
- * @property \Illuminate\Support\Carbon|null $expires_at
+ * @property Carbon $locked_at
+ * @property Carbon|null $unlocked_at
+ * @property Carbon|null $expires_at
  * @property string|null $reason
  * @property array|null $meta
- * @property \Illuminate\Support\Carbon $created_at
- * @property \Illuminate\Support\Carbon $updated_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  *
  * @method static Builder active()
  */

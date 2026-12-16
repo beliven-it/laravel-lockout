@@ -21,7 +21,7 @@ describe('Lockout::attemptSendLockoutNotification', function () {
         // Clean up users table if created
         try {
             Schema::dropIfExists('users');
-        } catch (\Throwable $_) {
+        } catch (Throwable $_) {
             // ignore
         }
 
@@ -98,7 +98,7 @@ describe('Lockout::attemptSendLockoutNotification', function () {
         });
 
         // Ensure the package resolves the User fixture as the login model
-        config()->set('auth.providers.users.model', \Beliven\Lockout\Tests\Fixtures\User::class);
+        config()->set('auth.providers.users.model', User::class);
 
         // Create a notifiable user
         User::query()->create([

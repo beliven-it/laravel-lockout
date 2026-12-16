@@ -2,6 +2,8 @@
 
 namespace Beliven\Lockout\Traits;
 
+use Beliven\Lockout\Lockout;
+use Beliven\Lockout\Models\LockoutLog;
 use Beliven\Lockout\Models\ModelLockout;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +24,7 @@ trait HasLockout
      */
     public function lockoutLogs(): MorphMany
     {
-        return $this->morphMany(\Beliven\Lockout\Models\LockoutLog::class, 'model');
+        return $this->morphMany(LockoutLog::class, 'model');
     }
 
     /**
@@ -74,9 +76,9 @@ trait HasLockout
      * implementation (for example by extending the model and overriding this
      * method). By default it resolves the package service from the container.
      */
-    protected function resolveLockoutService(): \Beliven\Lockout\Lockout
+    protected function resolveLockoutService(): Lockout
     {
-        return app(\Beliven\Lockout\Lockout::class);
+        return app(Lockout::class);
     }
 
     /**

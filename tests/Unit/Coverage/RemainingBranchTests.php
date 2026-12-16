@@ -4,10 +4,11 @@ use Beliven\Lockout\Events\EntityLocked;
 use Beliven\Lockout\Listeners\MarkModelAsLocked;
 use Beliven\Lockout\Lockout;
 use Beliven\Lockout\Models\ModelLockout;
+use Beliven\Lockout\Tests\Support\LockableModelStub;
 
 afterEach(function () {
     if (function_exists('\Mockery::close')) {
-        \Mockery::close();
+        Mockery::close();
     }
 });
 
@@ -18,7 +19,7 @@ afterEach(function () {
 it('unlockModel returns null when lock save() returns false and still calls clearAttempts', function () {
     // Bind a Lockout subclass to intercept clearAttempts calls
     app()->bind(Lockout::class, function () {
-        return new class extends \Beliven\Lockout\Lockout
+        return new class extends Lockout
         {
             public bool $clearCalled = false;
 
@@ -53,7 +54,7 @@ it('unlockModel returns null when lock save() returns false and still calls clea
     };
 
     // Model that exposes configured login field and returns the bad lock
-    $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $model = new class extends LockableModelStub
     {
         public $timestamps = false;
 
@@ -106,7 +107,7 @@ it('unlockModel swallows exceptions from event dispatch and still returns the lo
     };
 
     // Model that exposes configured login field and returns the good lock
-    $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $model = new class extends LockableModelStub
     {
         public $timestamps = false;
 
@@ -128,7 +129,7 @@ it('unlockModel swallows exceptions from event dispatch and still returns the lo
 
     // Replace the global event dispatcher resolved by the event() helper to simulate throwing
     $mockDispatcher = Mockery::mock();
-    $mockDispatcher->shouldReceive('dispatch')->andThrow(new \RuntimeException('simulated-dispatch-error'));
+    $mockDispatcher->shouldReceive('dispatch')->andThrow(new RuntimeException('simulated-dispatch-error'));
     // Bind into container as 'events' so event() helper uses this dispatcher
     app()->instance('events', $mockDispatcher);
 
@@ -149,7 +150,7 @@ it('MarkModelAsLocked handles resolveModel throwing and does not propagate excep
 
     // Mock the Lockout service so getLoginModel throws
     $mockService = Mockery::mock(Lockout::class);
-    $mockService->shouldReceive('getLoginModel')->with($identifier)->andThrow(new \RuntimeException('resolver-boom'));
+    $mockService->shouldReceive('getLoginModel')->with($identifier)->andThrow(new RuntimeException('resolver-boom'));
     app()->instance(Lockout::class, $mockService);
 
     $listener = new MarkModelAsLocked;

@@ -1,6 +1,7 @@
 <?php
 
 use Beliven\Lockout\Lockout;
+use Beliven\Lockout\Tests\Fixtures\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -149,10 +150,10 @@ describe('Lockout service', function () {
             });
 
             // Make sure Lockout resolves the test User fixture model
-            config()->set('auth.providers.users.model', \Beliven\Lockout\Tests\Fixtures\User::class);
+            config()->set('auth.providers.users.model', User::class);
 
             // Create the user that will be associated with the log
-            \Beliven\Lockout\Tests\Fixtures\User::query()->create([
+            User::query()->create([
                 'email'    => 'logmodel@example.test',
                 'password' => 'secret',
             ]);

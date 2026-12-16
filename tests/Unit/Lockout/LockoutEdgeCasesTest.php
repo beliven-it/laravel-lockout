@@ -1,6 +1,8 @@
 <?php
 
 use Beliven\Lockout\Lockout;
+use Beliven\Lockout\Models\ModelLockout;
+use Beliven\Lockout\Tests\Support\LockableModelStub;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -36,18 +38,18 @@ afterEach(function () {
         $store = null;
         try {
             $store = Cache::store('array');
-        } catch (\Throwable $_) {
+        } catch (Throwable $_) {
             $store = null;
         }
 
         if (is_object($store) && method_exists($store, 'flush')) {
             try {
                 $store->flush();
-            } catch (\Throwable $_) {
+            } catch (Throwable $_) {
                 // ignore flush failures
             }
         }
-    } catch (\Throwable $_) {
+    } catch (Throwable $_) {
         // ignore any unexpected errors during cleanup
     }
 
@@ -63,7 +65,7 @@ afterEach(function () {
  * Use LockableModelStub to satisfy the LockableModel contract for static analysis
  * and to avoid relying on full Eloquent behaviour in this unit test helper.
  */
-class RelationCreateThrowsModel extends \Beliven\Lockout\Tests\Support\LockableModelStub
+class RelationCreateThrowsModel extends LockableModelStub
 {
     public function lockouts()
     {
@@ -71,7 +73,7 @@ class RelationCreateThrowsModel extends \Beliven\Lockout\Tests\Support\LockableM
         {
             public function create($attributes)
             {
-                throw new \Exception('relation create failed');
+                throw new Exception('relation create failed');
             }
         };
     }
@@ -83,7 +85,7 @@ class RelationCreateThrowsModel extends \Beliven\Lockout\Tests\Support\LockableM
  * Use LockableModelStub to satisfy the LockableModel contract required by the service
  * without depending on full Eloquent internals.
  */
-class NoActiveLockModel extends \Beliven\Lockout\Tests\Support\LockableModelStub
+class NoActiveLockModel extends LockableModelStub
 {
     public function activeLock()
     {
@@ -96,15 +98,15 @@ class NoActiveLockModel extends \Beliven\Lockout\Tests\Support\LockableModelStub
  *
  * Use the LockableModelStub so the class is recognized as lockable by the service.
  */
-class ActiveLockSaveThrowsModel extends \Beliven\Lockout\Tests\Support\LockableModelStub
+class ActiveLockSaveThrowsModel extends LockableModelStub
 {
     public function activeLock()
     {
-        return new class extends \Beliven\Lockout\Models\ModelLockout
+        return new class extends ModelLockout
         {
             public function save(array $options = [])
             {
-                throw new \Exception('save failed');
+                throw new Exception('save failed');
             }
         };
     }
@@ -117,7 +119,7 @@ class ActiveLockSaveThrowsModel extends \Beliven\Lockout\Tests\Support\LockableM
  * This helper extends LockableModelStub so it satisfies the contract expected
  * by the Lockout service while remaining lightweight for tests.
  */
-class ResolvedModelNoNotify extends \Beliven\Lockout\Tests\Support\LockableModelStub
+class ResolvedModelNoNotify extends LockableModelStub
 {
     public static function where($field, $value)
     {
@@ -140,7 +142,7 @@ class BadResolverModel
 {
     public static function where($field, $value)
     {
-        throw new \Exception('resolver failure');
+        throw new Exception('resolver failure');
     }
 }
 
@@ -223,7 +225,7 @@ describe('Lockout edge cases', function () {
         config()->set('lockout.cache_store', 'array');
 
         // Build a mock cache repository that simulates increment returning falsy and expecting put to be called
-        $mock = \Mockery::mock();
+        $mock = Mockery::mock();
         $key = 'login-attempts:put-branch@example.test';
 
         $mock->shouldReceive('increment')
@@ -236,7 +238,7 @@ describe('Lockout edge cases', function () {
             ->with(
                 $key,
                 1,
-                \Mockery::on(function ($val) {
+                Mockery::on(function ($val) {
                     // third arg is a DateTime/Carbon instance or integer TTL depending on store;
                     // accept anything non-null
                     return $val !== null;
@@ -245,7 +247,7 @@ describe('Lockout edge cases', function () {
             ->andReturnNull();
 
         // Make the Cache facade return our mock when store() is called
-        \Illuminate\Support\Facades\Cache::shouldReceive('store')->andReturn($mock);
+        Cache::shouldReceive('store')->andReturn($mock);
 
         $service = app(Lockout::class);
 
@@ -263,7 +265,7 @@ describe('Lockout edge cases', function () {
         $service = app(Lockout::class);
 
         // Create a lock-like object whose save() returns true
-        $lock = new class extends \Beliven\Lockout\Models\ModelLockout
+        $lock = new class extends ModelLockout
         {
             public $unlocked_at;
 
@@ -278,7 +280,7 @@ describe('Lockout edge cases', function () {
         };
 
         // Create a simple model that exposes the configured login field and returns the lock from activeLock()
-        $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+        $model = new class extends LockableModelStub
         {
             public $email = 'joe@example.test';
 

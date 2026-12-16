@@ -1,15 +1,17 @@
 <?php
 
+use Beliven\Lockout\Events\EntityLocked;
 use Beliven\Lockout\Listeners\MarkModelAsLocked;
 use Beliven\Lockout\Lockout as LockoutService;
 use Beliven\Lockout\Models\ModelLockout;
+use Beliven\Lockout\Traits\HasLockout;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 afterEach(function () {
     if (function_exists('\Mockery::close')) {
-        \Mockery::close();
+        Mockery::close();
     }
 });
 
@@ -31,7 +33,7 @@ it('mark listener returns early when model hasActiveLock true', function () {
 
         public function lock($opts = null): void
         {
-            throw new \RuntimeException('should-not-call-lock');
+            throw new RuntimeException('should-not-call-lock');
         }
     };
 
@@ -41,7 +43,7 @@ it('mark listener returns early when model hasActiveLock true', function () {
     app()->instance(LockoutService::class, $mockService);
 
     $listener = new MarkModelAsLocked;
-    $event = new \Beliven\Lockout\Events\EntityLocked($identifier, (object) []);
+    $event = new EntityLocked($identifier, (object) []);
 
     // Should not throw and should not call lock()
     $listener->handle($event);
@@ -63,7 +65,7 @@ it('mark listener swallows exceptions thrown during model inspection', function 
 
         public function hasActiveLock(): bool
         {
-            throw new \RuntimeException('inspect failed');
+            throw new RuntimeException('inspect failed');
         }
 
         public function lock($opts = null): void
@@ -77,13 +79,13 @@ it('mark listener swallows exceptions thrown during model inspection', function 
     app()->instance(LockoutService::class, $mockService);
 
     $listener = new MarkModelAsLocked;
-    $event = new \Beliven\Lockout\Events\EntityLocked($identifier, (object) []);
+    $event = new EntityLocked($identifier, (object) []);
 
     // Should not propagate the exception (it must be swallowed)
     try {
         $listener->handle($event);
         $reached = true;
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         $reached = false;
     }
 
@@ -109,7 +111,7 @@ it('haslockout relations return MorphMany and lock delegates to service', functi
     // Anonymous model that uses the HasLockout trait
     $model = new class extends EloquentModel
     {
-        use \Beliven\Lockout\Traits\HasLockout;
+        use HasLockout;
 
         public $timestamps = false;
 

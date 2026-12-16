@@ -2,6 +2,7 @@
 
 namespace Beliven\Lockout\Listeners;
 
+use Beliven\Lockout\Contracts\LockableModel;
 use Illuminate\Auth\Events\Login;
 
 class OnUserLogin
@@ -15,7 +16,7 @@ class OnUserLogin
         }
 
         // PHPStan/Psalm type assertion:
-        /** @var \Beliven\Lockout\Contracts\LockableModel $user */
+        /** @var LockableModel $user */
         $user = $event->user;
 
         if (!$user->isLockedOut()) {

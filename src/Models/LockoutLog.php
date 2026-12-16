@@ -4,6 +4,7 @@ namespace Beliven\Lockout\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Lockout log entry.
@@ -12,8 +13,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property string|null $identifier
  * @property string|null $ip_address
  * @property string|null $user_agent
- * @property \Illuminate\Support\Carbon|null $attempted_at
- * @property \Illuminate\Database\Eloquent\Model|null $model The related model (morph)
+ * @property Carbon|null $attempted_at
+ * @property Model|null $model The related model (morph)
  */
 class LockoutLog extends Model
 {
