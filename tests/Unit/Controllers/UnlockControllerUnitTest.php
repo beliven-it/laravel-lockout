@@ -43,12 +43,13 @@ describe('UnlockController (unit)', function () {
         // resolves the mocked instance instead of the facade. This mirrors how the
         // listener and other code resolve the service via the container.
         $mockService = Mockery::mock(\Beliven\Lockout\Lockout::class);
+        $mockService->shouldReceive('consumeUnlockToken')->once()->with($identifier, 'valid-token')->andReturn(true);
         $mockService->shouldReceive('getLoginModel')->once()->with($identifier)->andReturn($model);
         // Expect the service to be asked to perform the unlock on the resolved model.
         $mockService->shouldReceive('unlockModel')->once()->with($model)->andReturn(null);
         app()->instance(\Beliven\Lockout\Lockout::class, $mockService);
 
-        $request = Request::create('/lockout/unlock', 'GET', ['identifier' => $identifier]);
+        $request = Request::create('/lockout/unlock', 'GET', ['identifier' => $identifier, 'token' => 'valid-token']);
 
         /** @var UnlockController $controller */
         $controller = app(UnlockController::class);
@@ -67,16 +68,46 @@ describe('UnlockController (unit)', function () {
 
         // Bind a mocked Lockout service that returns null so controller handles not-found flow.
         $mockService = Mockery::mock(\Beliven\Lockout\Lockout::class);
+        $mockService->shouldReceive('consumeUnlockToken')->once()->with($identifier, 'valid-token')->andReturn(true);
         $mockService->shouldReceive('getLoginModel')->once()->with($identifier)->andReturn(null);
         app()->instance(\Beliven\Lockout\Lockout::class, $mockService);
 
-        $request = Request::create('/lockout/unlock', 'GET', ['identifier' => $identifier]);
+        $request = Request::create('/lockout/unlock', 'GET', ['identifier' => $identifier, 'token' => 'valid-token']);
 
         /** @var UnlockController $controller */
         $controller = app(UnlockController::class);
         $response = $controller->__invoke($request);
 
         // Should redirect to login (withErrors in controller) — status 302
+        expect($response->getStatusCode())->toBe(302);
+    });
+
+    it('does not unlock when the token is rejected', function () {
+        $identifier = 'unit-locked@example.test';
+
+        $mockService = Mockery::mock(\Beliven\Lockout\Lockout::class);
+        $mockService->shouldReceive('consumeUnlockToken')->once()->with($identifier, 'stale-token')->andReturn(false);
+        $mockService->shouldNotReceive('getLoginModel');
+        $mockService->shouldNotReceive('unlockModel');
+        app()->instance(\Beliven\Lockout\Lockout::class, $mockService);
+
+        $request = Request::create('/lockout/unlock', 'GET', ['identifier' => $identifier, 'token' => 'stale-token']);
+
+        $response = app(UnlockController::class)->__invoke($request);
+
+        expect($response->getStatusCode())->toBe(302);
+    });
+
+    it('does not unlock when identifier or token are not strings', function () {
+        $mockService = Mockery::mock(\Beliven\Lockout\Lockout::class);
+        $mockService->shouldNotReceive('consumeUnlockToken');
+        $mockService->shouldNotReceive('unlockModel');
+        app()->instance(\Beliven\Lockout\Lockout::class, $mockService);
+
+        $request = Request::create('/lockout/unlock', 'GET', ['identifier' => ['a', 'b'], 'token' => 'x']);
+
+        $response = app(UnlockController::class)->__invoke($request);
+
         expect($response->getStatusCode())->toBe(302);
     });
 });

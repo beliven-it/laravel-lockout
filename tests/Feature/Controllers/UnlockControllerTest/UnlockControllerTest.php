@@ -104,9 +104,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
             'updated_at' => now(),
         ]);
 
-        $request = Request::create('/lockout/unlock', 'GET', [
-            'identifier' => $user->email,
-        ]);
+        $request = Request::create(Lockout::createUnlockUrl($user->email));
 
         /** @var UnlockController $controller */
         $controller = app(UnlockController::class);
@@ -144,10 +142,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
             'updated_at' => now(),
         ]);
 
-        // Generate a temporary signed URL for the named route
-        $signedUrl = URL::temporarySignedRoute('lockout.unlock', now()->addDay(), [
-            'identifier' => $user->email,
-        ]);
+        $signedUrl = Lockout::createUnlockUrl($user->email);
 
         // Perform a GET request against the signed URL so the 'signed' middleware runs
         $response = $this->get($signedUrl);
@@ -188,10 +183,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
             'updated_at' => now(),
         ]);
 
-        // Generate a temporary signed URL for the named route
-        $signedUrl = URL::temporarySignedRoute('lockout.unlock', now()->addDay(), [
-            'identifier' => $user->email,
-        ]);
+        $signedUrl = Lockout::createUnlockUrl($user->email);
 
         // Perform a GET request against the signed URL so the 'signed' middleware runs
         $response = $this->get($signedUrl);

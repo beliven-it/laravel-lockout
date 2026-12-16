@@ -31,5 +31,6 @@ return [
     'controller' => [
         'account_unlocked' => 'Your account has been unlocked. You can now log in.',
         'model_not_found'  => 'Account not found.',
+        'invalid_link'     => 'This unlock link is invalid, expired or has already been used.',
     ],
 ];

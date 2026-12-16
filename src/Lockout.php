@@ -90,16 +90,6 @@ class Lockout
         }
 
         $notificationClass = config('lockout.notification_class', \Beliven\Lockout\Notifications\AccountLocked::class);
-        $lockoutDuration = $this->decayMinutes;
-
-        // Use configurable lifetime for the temporary signed unlock URL (minutes)
-        $minutes = (int) config('lockout.unlock_link_minutes', 1440);
-        $signedUnlockUrl = URL::temporarySignedRoute('lockout.unlock', now()->addMinutes($minutes), [
-            'identifier' => $id,
-            'entropy'    => Str::random(32),
-        ]);
-
-        $notification = new $notificationClass($id, $this->decayMinutes, $signedUnlockUrl);
 
         // Resolve the login model using the single-model strategy configured in auth.providers.users.model
         $model = $this->getLoginModel($id);
@@ -111,7 +101,48 @@ class Lockout
             return;
         }
 
+        $notification = new $notificationClass($id, $this->decayMinutes, $this->createUnlockUrl($id));
+
         $model->notify($notification);
+    }
+
+    /**
+     * Issue a signed unlock URL carrying a single-use token. Issuing a new URL revokes the previous one.
+     */
+    public function createUnlockUrl(string $id): string
+    {
+        $expiresAt = now()->addMinutes((int) config('lockout.unlock_link_minutes', 1440));
+        $token = Str::random(64);
+
+        Cache::store($this->cacheStore)->put($this->unlockTokenKey($id), hash('sha256', $token), $expiresAt);
+
+        return URL::temporarySignedRoute('lockout.unlock', $expiresAt, [
+            'identifier' => $id,
+            'token'      => $token,
+        ]);
+    }
+
+    /**
+     * Check the token of an unlock URL and revoke it, so the URL cannot be used again.
+     */
+    public function consumeUnlockToken(string $id, string $token): bool
+    {
+        $store = Cache::store($this->cacheStore);
+        $key = $this->unlockTokenKey($id);
+        $expected = $store->get($key);
+
+        if (!is_string($expected) || !hash_equals($expected, hash('sha256', $token))) {
+            return false;
+        }
+
+        $store->forget($key);
+
+        return true;
+    }
+
+    public function forgetUnlockToken(string $id): void
+    {
+        Cache::store($this->cacheStore)->forget($this->unlockTokenKey($id));
     }
 
     public function getLoginField(): string
@@ -190,6 +221,7 @@ class Lockout
         if ($identifierValue) {
             try {
                 $this->clearAttempts((string) $identifierValue);
+                $this->forgetUnlockToken((string) $identifierValue);
             } catch (\Throwable $_) {
                 // ignore clearing attempts failures
             }
@@ -259,5 +291,10 @@ class Lockout
     protected function throttleKey(string $id): string
     {
         return 'login-attempts:' . $this->normalizeIdentifier($id);
+    }
+
+    protected function unlockTokenKey(string $id): string
+    {
+        return 'lockout-unlock-token:' . $this->normalizeIdentifier($id);
     }
 }
