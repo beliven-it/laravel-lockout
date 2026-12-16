@@ -15,8 +15,7 @@ class EnsureUserIsNotLocked
     {
         $identifier = $request->input(Lockout::getLoginField());
 
-        if (is_null($identifier)) {
-
+        if (!is_string($identifier) || $identifier === '') {
             return $next($request);
         }
 

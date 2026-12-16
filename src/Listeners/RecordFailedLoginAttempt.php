@@ -20,7 +20,7 @@ class RecordFailedLoginAttempt
 
         // Credentials may not always contain the identifier field
         $identifier = null;
-        if (is_array($event->credentials) && array_key_exists($identifierField, $event->credentials)) {
+        if (is_array($event->credentials) && is_scalar($event->credentials[$identifierField] ?? null)) {
             $identifier = (string) $event->credentials[$identifierField];
         }
 
