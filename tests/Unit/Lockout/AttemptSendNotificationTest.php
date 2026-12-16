@@ -11,6 +11,7 @@ describe('Lockout::attemptSendLockoutNotification', function () {
     beforeEach(function () {
         // Enable notification feature by default for these tests
         config()->set('lockout.unlock_via_notification', true);
+        config()->set('lockout.cache_store', 'array');
 
         // Ensure any global notifications are faked
         Notification::fake();
