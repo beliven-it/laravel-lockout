@@ -166,7 +166,7 @@ return [
     |
     | 'auto_unlock_hours' (int)
     | Env: LOCKOUT_AUTO_UNLOCK_HOURS
-    | Default: 0
+    | Default: 1
     |
     | Controls automatic expiry of persistent model locks (the `expires_at`
     | column on the model_lockouts table).

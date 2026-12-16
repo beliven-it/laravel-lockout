@@ -112,7 +112,7 @@ return [
     'max_attempts' => 5,
     'decay_minutes' => 30,
     'cache_store' => 'database',
-    'auto_unlock_hours' => 0,
+    'auto_unlock_hours' => 1,
     'unlock_redirect_route' => 'login',
     'unlock_link_minutes' => 1440,
     'logout_on_login' => false,
@@ -125,7 +125,7 @@ return [
 ```
 
 Recommendation:
-- Use a durable cache (Redis or database) in production for counters (`cache_store`) so counters persist across processes and restarts.
+- Use a durable cache (Redis or database) in production for counters (`cache_store`) so counters persist across processes and restarts. The same store holds the single-use unlock tokens.
 
 ---
 
@@ -138,12 +138,24 @@ If you publish the package routes or want to register the route yourself, ensure
 ```php
 use Beliven\Lockout\Http\Controllers\UnlockController;
 
-Route::get('/lockout/unlock', UnlockController::class)->name('lockout.unlock');
+Route::middleware(['web', 'signed'])
+    ->get('/lockout/unlock', UnlockController::class)
+    ->name('lockout.unlock');
 ```
 
 The unlock link is temporary and validates the signature before performing the unlock action. The link lifetime is configurable via the `lockout.unlock_link_minutes` configuration key (default: 1440 minutes, i.e. 24 hours).
 
---
+Each link is single-use: it carries a random token that is consumed on the first click, replaced when a newer link is sent, and revoked when the account is unlocked in any other way. To build a link yourself (for example in a custom notification), call `Lockout::createUnlockUrl($identifier)`.
+
+---
+
+## Security considerations
+
+- Identifiers are trimmed, lowercased and transliterated before counting attempts, so case variants of the same email share one counter.
+- Anyone who knows a user's identifier can lock that account by failing to log in on purpose. Keep `auto_unlock_hours` above zero so the lock expires on its own, and pair the package with an IP-based throttle (for example Laravel's `RateLimiter` on the login route) to slow down attackers.
+- `EnsureUserCannotAccessWhenLocked` also blocks users who are already logged in once their account gets locked. Apply it only where that is the intended behaviour.
+- Counters are checked and incremented in separate steps: a burst of concurrent requests can exceed `max_attempts` by a few attempts before the lock applies.
+- Some mail security scanners open the links in incoming emails. Such a scanner can consume the unlock link before the user clicks it: the account is unlocked anyway, and the user sees the "link already used" message.
 
 ## Logout on Login
 
@@ -178,17 +190,21 @@ public function logoutOnLockout(?string $guard = null): bool
 
 Use the `Lockout` facade or the `Beliven\Lockout\Lockout` service from the container.
 
-- `Lockout::getAttempts(string $id): int` — return attempts count for identifier
-- `Lockout::incrementAttempts(string $id): void` — increment attempts counter
-- `Lockout::hasTooManyAttempts(string $id): bool` — whether attempts >= threshold
-- `Lockout::attemptLockout(string $id, object $data): bool` — increment, create log, dispatch EntityLocked when threshold reached; returns whether locked after call
-- `Lockout::attemptSendLockoutNotification(string $id, object $data): void` — send the unlock notification if enabled & model is notifiable
+- `Lockout::getAttempts(string $id): int`: return attempts count for identifier
+- `Lockout::incrementAttempts(string $id): void`: increment attempts counter
+- `Lockout::hasTooManyAttempts(string $id): bool`: whether attempts >= threshold
+- `Lockout::attemptLockout(string $id, object $data): bool`: increment, create log, dispatch EntityLocked when threshold reached; returns whether locked after call
+- `Lockout::attemptSendLockoutNotification(string $id, object $data): void`: send the unlock notification if enabled & model is notifiable
 - `Lockout::getLoginField(): string`
 - `Lockout::getLoginModelClass(): string`
-- `Lockout::getLoginModel(string $identifier): ?Model` — tries to resolve a model from configured provider
-- `Lockout::lockModel(Model $model, array $options = []): ?ModelLockout` — create persistent lock via relation
-- `Lockout::unlockModel(Model $model, array $options = []): ?ModelLockout` — mark lock as unlocked, clear attempts, dispatch EntityUnlocked
-- `Lockout::clearAttempts(string $id): void` — clear cached counter
+- `Lockout::getLoginModel(string $identifier): ?Model`: tries to resolve a model from configured provider
+- `Lockout::lockModel(Model $model, array $options = []): ?ModelLockout`: create persistent lock via relation
+- `Lockout::unlockModel(Model $model, array $options = []): ?ModelLockout`: mark lock as unlocked, clear attempts, dispatch EntityUnlocked
+- `Lockout::clearAttempts(string $id): void`: clear cached counter
+- `Lockout::normalizeIdentifier(string $id): string`: the identifier form used for counters and logs
+- `Lockout::createUnlockUrl(string $id): string`: issue a signed, single-use unlock URL (revokes the previous one)
+- `Lockout::consumeUnlockToken(string $id, string $token): bool`: validate and revoke an unlock token
+- `Lockout::forgetUnlockToken(string $id): void`: revoke any pending unlock URL
 
 These helpers are also used internally by the `HasLockout` trait; your models can call `$model->lock()` and `$model->unlock()` which delegate to the service.
 
@@ -219,6 +235,7 @@ Example: custom notification class in `config/lockout.php`:
 - Signed unlock links failing:
   - Ensure your app URL / APP_KEY is set and consistent.
   - Check the route name `lockout.unlock` and that the route is reachable.
+  - Links work once: a link that was already used, or that a newer link replaced, is rejected. Links sent by versions before 1.3.0 carry no token and are rejected too.
 - Coverage / testing:
   - To generate coverage locally you need Xdebug or phpdbg enabled. Example:
     - With Xdebug: `php -d xdebug.mode=coverage vendor/bin/pest --coverage --coverage-text`
@@ -262,8 +279,8 @@ vendor/bin/pest tests/Unit/SomeTest.php
 
 ## Events & Examples
 
-- `EntityLocked` — fired when threshold is reached. Default listener may create a persistent lock and/or send notification.
-- `EntityUnlocked` — fired when a persistent lock is cleared. Useful to log unlocks or notify admins.
+- `EntityLocked`: fired when threshold is reached. Default listener may create a persistent lock and/or send notification.
+- `EntityUnlocked`: fired when a persistent lock is cleared. Useful to log unlocks or notify admins.
 
 Example listener registration is done via your `EventServiceProvider` if you need to override defaults.
 
