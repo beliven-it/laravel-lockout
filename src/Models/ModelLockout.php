@@ -140,6 +140,8 @@ class ModelLockout extends Model
      *
      * This is useful when using the relation (e.g. $model->lockouts()->create(...))
      * but kept here for symmetry and tests.
+     *
+     * @param  array<model-property<ModelLockout>, mixed>  $attributes
      */
     public static function createActive(array $attributes = []): self
     {
