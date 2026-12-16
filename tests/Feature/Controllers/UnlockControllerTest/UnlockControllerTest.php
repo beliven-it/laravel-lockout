@@ -22,7 +22,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
         config()->set('lockout.decay_minutes', 10);
 
         // Ensure auth provider points to the test fixture User
-        config()->set('auth.providers.users.model', \Beliven\Lockout\Tests\Fixtures\User::class);
+        config()->set('auth.providers.users.model', User::class);
 
         // Create tables used by the package
         Schema::dropIfExists('model_lockouts');
@@ -97,7 +97,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
 
         // Create an active lock record referencing the created user
         DB::table('model_lockouts')->insert([
-            'model_type' => \Beliven\Lockout\Tests\Fixtures\User::class,
+            'model_type' => User::class,
             'model_id'   => $user->id,
             'locked_at'  => now(),
             'created_at' => now(),
@@ -119,7 +119,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
         // Ensure the user's active lock has been cleared
         $user->refresh();
         $active = DB::table('model_lockouts')
-            ->where('model_type', \Beliven\Lockout\Tests\Fixtures\User::class)
+            ->where('model_type', User::class)
             ->where('model_id', $user->id)
             ->whereNull('unlocked_at')
             ->first();
@@ -135,7 +135,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
 
         // Create active lock record
         DB::table('model_lockouts')->insert([
-            'model_type' => \Beliven\Lockout\Tests\Fixtures\User::class,
+            'model_type' => User::class,
             'model_id'   => $user->id,
             'locked_at'  => now(),
             'created_at' => now(),
@@ -154,7 +154,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
         // Ensure the user's active lock has been cleared
         $user->refresh();
         $active = DB::table('model_lockouts')
-            ->where('model_type', \Beliven\Lockout\Tests\Fixtures\User::class)
+            ->where('model_type', User::class)
             ->where('model_id', $user->id)
             ->whereNull('unlocked_at')
             ->first();
@@ -176,7 +176,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
 
         // Create active lock record
         DB::table('model_lockouts')->insert([
-            'model_type' => \Beliven\Lockout\Tests\Fixtures\User::class,
+            'model_type' => User::class,
             'model_id'   => $user->id,
             'locked_at'  => now(),
             'created_at' => now(),
@@ -195,7 +195,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
         // Ensure the user's active lock has been cleared
         $user->refresh();
         $active = DB::table('model_lockouts')
-            ->where('model_type', \Beliven\Lockout\Tests\Fixtures\User::class)
+            ->where('model_type', User::class)
             ->where('model_id', $user->id)
             ->whereNull('unlocked_at')
             ->first();
@@ -211,7 +211,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
 
         // Create active lock record
         DB::table('model_lockouts')->insert([
-            'model_type' => \Beliven\Lockout\Tests\Fixtures\User::class,
+            'model_type' => User::class,
             'model_id'   => $user->id,
             'locked_at'  => now(),
             'created_at' => now(),
@@ -234,7 +234,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
         // Ensure the user's active lock is still present (controller was not invoked)
         $user->refresh();
         $active = DB::table('model_lockouts')
-            ->where('model_type', \Beliven\Lockout\Tests\Fixtures\User::class)
+            ->where('model_type', User::class)
             ->where('model_id', $user->id)
             ->whereNull('unlocked_at')
             ->first();
@@ -252,7 +252,7 @@ describe('UnlockController and EnsureUserIsNotLocked middleware', function () {
 
             // create active lock record
             DB::table('model_lockouts')->insert([
-                'model_type' => \Beliven\Lockout\Tests\Fixtures\User::class,
+                'model_type' => User::class,
                 'model_id'   => $user->id,
                 'locked_at'  => now(),
                 'created_at' => now(),

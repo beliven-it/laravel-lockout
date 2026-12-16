@@ -1,6 +1,7 @@
 <?php
 
 use Beliven\Lockout\Facades\Lockout;
+use Beliven\Lockout\Tests\Fixtures\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
@@ -18,7 +19,7 @@ describe('Lockout flow', function () {
         config()->set('lockout.decay_minutes', 10);
 
         // Use the existing fixture User provided in tests/Fixtures/User.php
-        config()->set('auth.providers.users.model', \Beliven\Lockout\Tests\Fixtures\User::class);
+        config()->set('auth.providers.users.model', User::class);
 
         // Create tables needed for the package and tests
         Schema::dropIfExists('model_lockouts');
@@ -62,7 +63,7 @@ describe('Lockout flow', function () {
         }
 
         // Seed a test user (use query() to satisfy static analysis)
-        \Beliven\Lockout\Tests\Fixtures\User::query()->create([
+        User::query()->create([
             'email'    => 'test@example.com',
             'password' => Hash::make('secret'),
         ]);
@@ -111,13 +112,13 @@ describe('Lockout flow', function () {
         expect(Lockout::hasTooManyAttempts($identifier))->toBeTrue();
 
         // The model should have been marked as locked (a model_lockouts record exists)
-        $user = \Beliven\Lockout\Tests\Fixtures\User::query()->where('email', $identifier)->first();
+        $user = User::query()->where('email', $identifier)->first();
         expect($user)->not->toBeNull();
         // Reload fresh from DB to ensure listeners persisted the change
         $user->refresh();
 
         $exists = DB::table('model_lockouts')
-            ->where('model_type', \Beliven\Lockout\Tests\Fixtures\User::class)
+            ->where('model_type', User::class)
             ->where('model_id', $user->id)
             ->whereNull('unlocked_at')
             ->where(function ($q) {

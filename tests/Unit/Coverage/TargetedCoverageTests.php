@@ -1,14 +1,16 @@
 <?php
 
+use Beliven\Lockout\Events\EntityLocked;
 use Beliven\Lockout\Listeners\MarkModelAsLocked;
 use Beliven\Lockout\Lockout;
 use Beliven\Lockout\Models\ModelLockout;
+use Beliven\Lockout\Tests\Support\LockableModelStub;
 use Beliven\Lockout\Traits\HasLockout;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 afterEach(function () {
     if (function_exists('\Mockery::close')) {
-        \Mockery::close();
+        Mockery::close();
     }
 });
 
@@ -20,7 +22,7 @@ it('MarkModelAsLocked early-returns when model hasActiveLock true', function () 
     $identifier = 'already-locked@example.test';
 
     // Model that exposes both hasActiveLock() and lock() but reports already locked.
-    $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $model = new class extends LockableModelStub
     {
         public $timestamps = false;
 
@@ -47,7 +49,7 @@ it('MarkModelAsLocked early-returns when model hasActiveLock true', function () 
     app()->instance(Lockout::class, $mockService);
 
     $listener = new MarkModelAsLocked;
-    $event = new \Beliven\Lockout\Events\EntityLocked($identifier, (object) []);
+    $event = new EntityLocked($identifier, (object) []);
 
     // Execute: since hasActiveLock() returns true, lock() must NOT be invoked.
     $listener->handle($event);
@@ -66,7 +68,7 @@ it('Lockout::unlockModel returns lock even when clearAttempts throws', function 
         {
             public function clearAttempts(string $id): void
             {
-                throw new \RuntimeException('simulated-clear-failure');
+                throw new RuntimeException('simulated-clear-failure');
             }
         };
     });
@@ -75,7 +77,7 @@ it('Lockout::unlockModel returns lock even when clearAttempts throws', function 
     $service = app(Lockout::class);
 
     // Prepare a model that has the configured login field value
-    $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $model = new class extends LockableModelStub
     {
         public $timestamps = false;
 
@@ -99,7 +101,7 @@ it('Lockout::unlockModel returns lock even when clearAttempts throws', function 
     };
 
     // Model should return the active lock when activeLock() is called
-    $modelWithActive = new class($lock) extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $modelWithActive = new class($lock) extends LockableModelStub
     {
         public $timestamps = false;
 
@@ -130,7 +132,7 @@ it('Lockout::unlockModel returns lock even when clearAttempts throws', function 
  */
 it('HasLockout relations return MorphMany', function () {
     // Anonymous model using the trait
-    $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $model = new class extends LockableModelStub
     {
         use HasLockout;
 

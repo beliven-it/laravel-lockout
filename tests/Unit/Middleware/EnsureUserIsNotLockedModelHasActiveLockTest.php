@@ -2,11 +2,12 @@
 
 use Beliven\Lockout\Http\Middleware\EnsureUserIsNotLocked;
 use Beliven\Lockout\Lockout as LockoutService;
+use Beliven\Lockout\Tests\Support\LockableModelStub;
 use Illuminate\Http\Request;
 
 afterEach(function () {
     if (function_exists('\Mockery::close')) {
-        \Mockery::close();
+        Mockery::close();
     }
 });
 
@@ -14,7 +15,7 @@ it('executes the closure branch inside modelHasActiveLock and treats model as no
     $identifier = 'closure-branch@example.test';
 
     // Model with a lockouts() relation that properly accepts a closure in where(...)
-    $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $model = new class extends LockableModelStub
     {
         public $timestamps = false;
 
@@ -72,7 +73,7 @@ it('executes the closure branch inside modelHasActiveLock and treats model as no
     };
 
     // Mock Lockout service behavior
-    $mock = \Mockery::mock(LockoutService::class);
+    $mock = Mockery::mock(LockoutService::class);
     $mock->shouldReceive('getLoginField')->andReturn('email');
     $mock->shouldReceive('getLoginModel')->with($identifier)->andReturn($model);
     // Ensure cache-based fallback does not block the request
@@ -100,12 +101,12 @@ it('returns false (allows request) when resolved model has neither activeLock no
     $identifier = 'no-methods-branch@example.test';
 
     // Simple model that exposes no activeLock() or lockouts() methods
-    $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $model = new class extends LockableModelStub
     {
         public $timestamps = false;
     };
 
-    $mock = \Mockery::mock(LockoutService::class);
+    $mock = Mockery::mock(LockoutService::class);
     $mock->shouldReceive('getLoginField')->andReturn('email');
     $mock->shouldReceive('getLoginModel')->with($identifier)->andReturn($model);
     $mock->shouldReceive('hasTooManyAttempts')->with($identifier)->andReturn(false);

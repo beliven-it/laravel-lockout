@@ -49,12 +49,12 @@ describe('HasLockout::logoutOnLockout', function () {
             // Implement abstract contract methods minimally for this test.
             public function lockoutLogs()
             {
-                throw new \BadMethodCallException;
+                throw new BadMethodCallException;
             }
 
             public function lockouts()
             {
-                throw new \BadMethodCallException;
+                throw new BadMethodCallException;
             }
 
             public function activeLock()
@@ -74,7 +74,7 @@ describe('HasLockout::logoutOnLockout', function () {
 
             public function lock(array $options = [])
             {
-                throw new \BadMethodCallException;
+                throw new BadMethodCallException;
             }
 
             public function unlock(array $options = [])
@@ -110,12 +110,12 @@ describe('HasLockout::logoutOnLockout', function () {
 
             public function lockoutLogs()
             {
-                throw new \BadMethodCallException;
+                throw new BadMethodCallException;
             }
 
             public function lockouts()
             {
-                throw new \BadMethodCallException;
+                throw new BadMethodCallException;
             }
 
             public function activeLock()
@@ -135,7 +135,7 @@ describe('HasLockout::logoutOnLockout', function () {
 
             public function lock(array $options = [])
             {
-                throw new \BadMethodCallException;
+                throw new BadMethodCallException;
             }
 
             public function unlock(array $options = [])

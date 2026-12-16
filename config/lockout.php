@@ -1,5 +1,7 @@
 <?php
 
+use Beliven\Lockout\Notifications\AccountLocked;
+
 // config for Beliven/Lockout
 // This file contains configuration options used by the Lockout package.
 // Each option includes an environment variable override (if applicable),
@@ -90,7 +92,7 @@ return [
     */
     'notification_class' => env(
         'LOCKOUT_NOTIFICATION_CLASS',
-        \Beliven\Lockout\Notifications\AccountLocked::class
+        AccountLocked::class
     ),
 
     /*

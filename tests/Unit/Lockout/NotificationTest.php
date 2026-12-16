@@ -14,7 +14,7 @@ describe('Lockout notifications', function () {
         config()->set('lockout.unlock_via_notification', true);
         config()->set('lockout.cache_store', 'array');
         // Use the test fixture user model
-        config()->set('auth.providers.users.model', \Beliven\Lockout\Tests\Fixtures\User::class);
+        config()->set('auth.providers.users.model', User::class);
 
         // Create the users table used by the fixture
         Schema::dropIfExists('users');

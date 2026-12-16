@@ -2,6 +2,7 @@
 
 use Beliven\Lockout\Facades\Lockout;
 use Beliven\Lockout\Http\Controllers\UnlockController;
+use Beliven\Lockout\Tests\Support\LockableModelStub;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -15,7 +16,7 @@ describe('UnlockController (unit)', function () {
         $identifier = 'unit-locked@example.test';
 
         // Create a simple Eloquent model that exposes unlock()
-        $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+        $model = new class extends LockableModelStub
         {
             public $locked_at;
 
@@ -42,12 +43,12 @@ describe('UnlockController (unit)', function () {
         // Mock the Lockout service and bind it into the container so the controller
         // resolves the mocked instance instead of the facade. This mirrors how the
         // listener and other code resolve the service via the container.
-        $mockService = Mockery::mock(\Beliven\Lockout\Lockout::class);
+        $mockService = Mockery::mock(Beliven\Lockout\Lockout::class);
         $mockService->shouldReceive('consumeUnlockToken')->once()->with($identifier, 'valid-token')->andReturn(true);
         $mockService->shouldReceive('getLoginModel')->once()->with($identifier)->andReturn($model);
         // Expect the service to be asked to perform the unlock on the resolved model.
         $mockService->shouldReceive('unlockModel')->once()->with($model)->andReturn(null);
-        app()->instance(\Beliven\Lockout\Lockout::class, $mockService);
+        app()->instance(Beliven\Lockout\Lockout::class, $mockService);
 
         $request = Request::create('/lockout/unlock', 'GET', ['identifier' => $identifier, 'token' => 'valid-token']);
 
@@ -67,10 +68,10 @@ describe('UnlockController (unit)', function () {
         $identifier = 'nonexistent@example.test';
 
         // Bind a mocked Lockout service that returns null so controller handles not-found flow.
-        $mockService = Mockery::mock(\Beliven\Lockout\Lockout::class);
+        $mockService = Mockery::mock(Beliven\Lockout\Lockout::class);
         $mockService->shouldReceive('consumeUnlockToken')->once()->with($identifier, 'valid-token')->andReturn(true);
         $mockService->shouldReceive('getLoginModel')->once()->with($identifier)->andReturn(null);
-        app()->instance(\Beliven\Lockout\Lockout::class, $mockService);
+        app()->instance(Beliven\Lockout\Lockout::class, $mockService);
 
         $request = Request::create('/lockout/unlock', 'GET', ['identifier' => $identifier, 'token' => 'valid-token']);
 
@@ -85,11 +86,11 @@ describe('UnlockController (unit)', function () {
     it('does not unlock when the token is rejected', function () {
         $identifier = 'unit-locked@example.test';
 
-        $mockService = Mockery::mock(\Beliven\Lockout\Lockout::class);
+        $mockService = Mockery::mock(Beliven\Lockout\Lockout::class);
         $mockService->shouldReceive('consumeUnlockToken')->once()->with($identifier, 'stale-token')->andReturn(false);
         $mockService->shouldNotReceive('getLoginModel');
         $mockService->shouldNotReceive('unlockModel');
-        app()->instance(\Beliven\Lockout\Lockout::class, $mockService);
+        app()->instance(Beliven\Lockout\Lockout::class, $mockService);
 
         $request = Request::create('/lockout/unlock', 'GET', ['identifier' => $identifier, 'token' => 'stale-token']);
 
@@ -99,10 +100,10 @@ describe('UnlockController (unit)', function () {
     });
 
     it('does not unlock when identifier or token are not strings', function () {
-        $mockService = Mockery::mock(\Beliven\Lockout\Lockout::class);
+        $mockService = Mockery::mock(Beliven\Lockout\Lockout::class);
         $mockService->shouldNotReceive('consumeUnlockToken');
         $mockService->shouldNotReceive('unlockModel');
-        app()->instance(\Beliven\Lockout\Lockout::class, $mockService);
+        app()->instance(Beliven\Lockout\Lockout::class, $mockService);
 
         $request = Request::create('/lockout/unlock', 'GET', ['identifier' => ['a', 'b'], 'token' => 'x']);
 

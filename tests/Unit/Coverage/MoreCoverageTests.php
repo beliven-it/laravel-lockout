@@ -2,12 +2,13 @@
 
 use Beliven\Lockout\Http\Middleware\EnsureUserIsNotLocked;
 use Beliven\Lockout\Lockout as LockoutService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 
 afterEach(function () {
     if (function_exists('\Mockery::close')) {
-        \Mockery::close();
+        Mockery::close();
     }
 });
 
@@ -73,7 +74,7 @@ it('attemptSendLockoutNotification returns when model cannot be notified', funct
             }
 
             // Resolve a simple stdClass-like object without notify() method
-            public function getLoginModel(string $id): ?\Illuminate\Database\Eloquent\Model
+            public function getLoginModel(string $id): ?Model
             {
                 // Return a minimal object that is not Notifiable
                 return new class
@@ -131,7 +132,7 @@ it('EnsureUserIsNotLocked treats activeLock throwing as not locked and passes to
 
             public function activeLock()
             {
-                throw new \RuntimeException('boom from activeLock');
+                throw new RuntimeException('boom from activeLock');
             }
         }
     );

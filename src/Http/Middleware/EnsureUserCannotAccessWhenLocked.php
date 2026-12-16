@@ -2,6 +2,7 @@
 
 namespace Beliven\Lockout\Http\Middleware;
 
+use Beliven\Lockout\Contracts\LockableModel;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ class EnsureUserCannotAccessWhenLocked
         }
 
         // PHPStan/Psalm type assertion:
-        /** @var \Beliven\Lockout\Contracts\LockableModel $user */
+        /** @var LockableModel $user */
         $user = $request->user();
 
         if (!$user->isLockedOut()) {

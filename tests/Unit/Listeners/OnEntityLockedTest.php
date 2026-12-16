@@ -8,7 +8,7 @@ use Illuminate\Auth\Events\Failed;
 
 afterEach(function () {
     if (function_exists('\Mockery::close')) {
-        \Mockery::close();
+        Mockery::close();
     }
 });
 
@@ -42,7 +42,7 @@ it('swallows exceptions thrown from Lockout::attemptLockout in RecordFailedLogin
 
     $mock = Mockery::mock(LockoutService::class);
     $mock->shouldReceive('getLoginField')->once()->andReturn('email');
-    $mock->shouldReceive('attemptLockout')->once()->andThrow(new \RuntimeException('simulated-failure'));
+    $mock->shouldReceive('attemptLockout')->once()->andThrow(new RuntimeException('simulated-failure'));
 
     app()->instance(LockoutService::class, $mock);
 
@@ -58,7 +58,7 @@ it('swallows exceptions thrown from Lockout::attemptLockout in RecordFailedLogin
     try {
         $listener->handle($event);
         $reached = true;
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         $reached = false;
     }
 

@@ -3,6 +3,7 @@
 namespace Beliven\Lockout\Tests\Support;
 
 use Beliven\Lockout\Contracts\LockableModel;
+use Illuminate\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 class LockableModelStub extends Model implements \Illuminate\Contracts\Auth\Authenticatable, LockableModel
 {
-    use \Illuminate\Auth\Authenticatable;
+    use Authenticatable;
 
     /**
      * By default test stub does not provide a real MorphMany relation.

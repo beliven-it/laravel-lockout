@@ -2,17 +2,18 @@
 
 use Beliven\Lockout\Http\Middleware\EnsureUserIsNotLocked;
 use Beliven\Lockout\Lockout as LockoutService;
+use Beliven\Lockout\Tests\Support\LockableModelStub;
 use Illuminate\Http\Request;
 
 afterEach(function () {
-    \Mockery::close();
+    Mockery::close();
 });
 
 it('allows the request when model has a lockouts relation and no active locks exist', function () {
     $identifier = 'no-active-locks@example.test';
 
     // Model with a lockouts() relation that simulates query builder and returns exists() => false
-    $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $model = new class extends LockableModelStub
     {
         public $timestamps = false;
 
@@ -75,7 +76,7 @@ it('blocks the request when model has a lockouts relation that reports an active
     $identifier = 'active-locks@example.test';
 
     // Model with a lockouts() relation that simulates query builder and returns exists() => true
-    $model = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $model = new class extends LockableModelStub
     {
         public $timestamps = false;
 

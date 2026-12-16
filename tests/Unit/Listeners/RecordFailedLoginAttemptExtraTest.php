@@ -6,7 +6,7 @@ use Illuminate\Auth\Events\Failed;
 
 afterEach(function () {
     if (function_exists('\Mockery::close')) {
-        \Mockery::close();
+        Mockery::close();
     }
 });
 

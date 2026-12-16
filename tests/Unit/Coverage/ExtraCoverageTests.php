@@ -1,5 +1,6 @@
 <?php
 
+use Beliven\Lockout\Events\EntityLocked;
 use Beliven\Lockout\Listeners\MarkModelAsLocked;
 use Beliven\Lockout\Lockout as LockoutService;
 use Beliven\Lockout\Traits\HasLockout;
@@ -8,7 +9,7 @@ use Illuminate\Database\Eloquent\Model as EloquentModel;
 afterEach(function () {
     // Ensure mockery cleaned between tests
     if (function_exists('\Mockery::close')) {
-        \Mockery::close();
+        Mockery::close();
     }
 });
 
@@ -35,7 +36,7 @@ it('mark listener is a no-op when resolved model lacks lock helper methods', fun
     app()->instance(LockoutService::class, $mockService);
 
     $listener = new MarkModelAsLocked;
-    $event = new \Beliven\Lockout\Events\EntityLocked($identifier, (object) []);
+    $event = new EntityLocked($identifier, (object) []);
 
     // Should complete without throwing and without attempting to call unavailable methods
     $listener->handle($event);
@@ -70,7 +71,7 @@ it('mark listener is a no-op when model is missing lock() even if hasActiveLock 
     app()->instance(LockoutService::class, $mockService);
 
     $listener = new MarkModelAsLocked;
-    $event = new \Beliven\Lockout\Events\EntityLocked($identifier, (object) []);
+    $event = new EntityLocked($identifier, (object) []);
 
     // Should not throw
     $listener->handle($event);
@@ -113,7 +114,7 @@ it('hasLockout isLockedOut returns false when configured login field is missing 
 it('lockout service returns configured login field and resolves login model class', function () {
     // Configure a fake model class for resolution
     config()->set('lockout.login_field', 'username');
-    config()->set('auth.providers.users.model', \FakeResolverModel::class);
+    config()->set('auth.providers.users.model', FakeResolverModel::class);
 
     // Define the fake resolver class in-place (PHP allows defining here)
     if (!class_exists('FakeResolverModel')) {
@@ -138,7 +139,7 @@ it('lockout service returns configured login field and resolves login model clas
     expect($service->getLoginField())->toBe('username');
 
     // getLoginModelClass should return the configured model class
-    expect($service->getLoginModelClass())->toBe(\FakeResolverModel::class);
+    expect($service->getLoginModelClass())->toBe(FakeResolverModel::class);
 
     // getLoginModel should call the configured class and return null (as our stub does)
     expect($service->getLoginModel('doesnotexist'))->toBeNull();

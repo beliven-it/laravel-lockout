@@ -1,11 +1,12 @@
 <?php
 
 use Beliven\Lockout\Http\Middleware\EnsureUserCannotAccessWhenLocked;
+use Beliven\Lockout\Tests\Support\LockableModelStub;
 use Illuminate\Http\Request;
 
 afterEach(function () {
     if (function_exists('\Mockery::close')) {
-        \Mockery::close();
+        Mockery::close();
     }
 });
 
@@ -27,7 +28,7 @@ it('passes the request through when there is no authenticated user', function ()
 
 it('passes the request through when the authenticated user is not locked', function () {
     // Create a user stub that reports not locked
-    $user = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $user = new class extends LockableModelStub
     {
         public function isLockedOut(): bool
         {
@@ -55,7 +56,7 @@ it('passes the request through when the authenticated user is not locked', funct
 
 it('returns a 429 JSON response when the authenticated user is locked', function () {
     // Create a user stub that reports locked
-    $user = new class extends \Beliven\Lockout\Tests\Support\LockableModelStub
+    $user = new class extends LockableModelStub
     {
         public function isLockedOut(): bool
         {
